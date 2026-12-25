@@ -1,0 +1,445 @@
+
+
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>双色球智能分析助手</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f4f6fa;color:#253047;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+
+header{background:#c92735;color:white;padding:25px 18px;border-radius:0 0 20px 20px}
+
+header h1{margin:0 0 8px;font-size:23px}
+
+header p{margin:0;font-size:13px;opacity:.9}
+
+main{max-width:650px;margin:18px auto;padding:0 14px}
+
+.card{background:white;border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 3px 14px #17233a0d}
+
+h2{font-size:17px;margin:0 0 16px}
+
+.numbers{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.ball{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:15px}
+
+.red{background:#e74750}
+
+.blue{background:#397bd9}
+
+button,select{border:0;border-radius:10px;padding:12px 16px;font-size:15px}
+
+button{background:#c92735;color:white;font-weight:600}
+
+button.secondary{background:#edf0f6;color:#33415c}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+
+select{background:#edf0f6;color:#253047}
+
+.result{border-bottom:1px solid #edf0f5;padding:13px 0}
+
+.result:last-child{border:0}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+.stat{background:#f5f7fb;padding:13px;border-radius:10px;text-align:center}
+
+.stat strong{display:block;font-size:20px;margin-top:5px;color:#c92735}
+
+.note{font-size:12px;color:#7b8495;line-height:1.7}
+
+footer{text-align:center;color:#929aaa;font-size:12px;padding:10px 0 28px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>双色球智能分析助手</h1>
+
+  <p>随机选号 · 号码统计 · 历史数据分析（后续接入）</p>
+
+</header>
+
+<main>
+
+  <section class="card">
+
+    <h2>🎯 智能随机选号</h2>
+
+    <div class="numbers" id="current">
+
+      <span class="note">点击按钮生成号码</span>
+
+    </div>
+
+    <div class="actions">
+
+      <button onclick="generate()">随机生成一注</button>
+
+      <select id="count">
+
+        <option value="1">1 注</option>
+
+        <option value="5" selected>5 注</option>
+
+        <option value="10">10 注</option>
+
+        <option value="20">20 注</option>
+
+      </select>
+
+      <button class="secondary" onclick="generateMany()">批量选号</button>
+
+    </div>
+
+  </section>
+
+  <section class="card">
+
+    <h2>📋 选号结果</h2>
+
+    <div id="results" class="note">暂时没有号码，请先生成。</div>
+
+  </section>
+
+  <section class="card">
+
+    <h2>📊 当前号码统计</h2>
+
+    <div class="stats">
+
+      <div class="stat">红球奇数<strong id="odd">—</strong></div>
+
+      <div class="stat">红球偶数<strong id="even">—</strong></div>
+
+      <div class="stat">红球和值<strong id="sum">—</strong></div>
+
+      <div class="stat">一区 01–11<strong id="zone1">—</strong></div>
+
+      <div class="stat">二区 12–22<strong id="zone2">—</strong></div>
+
+      <div class="stat">三区 23–33<strong id="zone3">—</strong></div>
+
+    </div>
+
+  </section>
+
+  <section class="card">
+
+    <h2>📌 使用说明</h2>
+
+    <p class="note">
+
+      双色球规则：红球从 01–33 中选 6 个不同号码，
+
+      蓝球从 01–16 中选 1 个号码。<br>
+
+      当前版本为随机选号演示，尚未接入官方开奖历史数据。
+
+      统计结果不代表中奖概率或未来开奖结果。
+
+    </p>
+
+  </section>
+
+</main>
+
+<footer>双色球分析助手 · 初始体验版</footer>
+
+<script>
+
+function pick(max,count){
+
+  const a=Array.from({length:max},(_,i)=>i+1);
+
+  for(let i=a.length-1;i>0;i--){
+
+    const j=Math.floor(Math.random()*(i+1));
+
+    [a[i],a[j]]=[a[j],a[i]];
+
+  }
+
+  return a.slice(0,count).sort((x,y)=>x-y);
+
+}
+
+function pad(n){return String(n).padStart(2,"0")}
+
+function ball(n,color){
+
+  return `<span class="ball ${color}">${pad(n)}</span>`;
+
+}
+
+function generate(){
+
+  const red=pick(33,6);
+
+  const blue=pick(16,1)[0];
+
+  document.getElementById("current").innerHTML=
+
+    red.map(n=>ball(n,"red")).join("")+ball(blue,"blue");
+
+  const odd=red.filter(n=>n%2===1).length;
+
+  document.getElementById("odd").textContent=odd;
+
+  document.getElementById("even").textContent=6-odd;
+
+  document.getElementById("sum").textContent=red.reduce((a,b)=>a+b,0);
+
+  document.getElementById("zone1").textContent=red.filter(n=>n<=11).length;
+
+  document.getElementById("zone2").textContent=red.filter(n=>n>=12&&n<=22).length;
+
+  document.getElementById("zone3").textContent=red.filter(n=>n>=23).length;
+
+  return {red,blue};
+
+}
+
+function generateMany(){
+
+  const count=Number(document.getElementById("count").value);
+
+  const all=[];
+
+  for(let i=0;i<count;i++) all.push(generate());
+
+  document.getElementById("results").innerHTML=all.map((x,i)=>
+
+    `<div class="result"><b>第 ${i+1} 注</b><div class="numbers" style="margin-top:9px">
+
+    ${x.red.map(n=>ball(n,"red")).join("")}${ball(x.blue,"blue")}
+
+    </div></div>`
+
+  ).join("");
+
+}
+
+</script>
+
+
+<section id="ssqHistoryV2" style="max-width:900px;margin:24px auto;padding:16px;border:1px solid #aaa5;border-radius:16px">
+<h2>历史开奖查询</h2>
+<p id="ssqHistoryStatus">正在加载历史数据...</p>
+<input id="ssqHistorySearch" placeholder="输入期号或日期" style="padding:10px;max-width:90%">
+<select id="ssqHistoryYear" style="padding:10px">
+<option value="">全部年份</option>
+<option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+</select>
+<select id="ssqHistoryLimit" style="padding:10px">
+<option value="10">最近10期</option>
+<option value="30">最近30期</option>
+<option value="50">最近50期</option>
+<option value="99999">全部</option>
+</select>
+<div id="ssqHistoryResults"></div>
+</section>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+let data=[];
+const render=()=>{
+const q=el('ssqHistorySearch').value.trim();
+const y=el('ssqHistoryYear').value;
+const rows=data.filter(x=>(!y||x.date.startsWith(y))&&(!q||String(x.issue).includes(q)||x.date.includes(q)));
+el('ssqHistoryStatus').textContent='共 '+data.length+' 期，符合查询 '+rows.length+' 期';
+const out=el('ssqHistoryResults');
+out.replaceChildren();
+rows.slice(0,Number(el('ssqHistoryLimit').value)).forEach(x=>{
+const row=document.createElement('div');
+row.style.cssText='padding:12px 0;border-bottom:1px solid #8884';
+const title=document.createElement('div');
+title.textContent='第 '+x.issue+' 期 | '+x.date;
+row.append(title);
+[...x.red,x.blue].forEach((n,i)=>{
+const b=document.createElement('span');
+b.textContent=String(n).padStart(2,'0');
+b.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:8px 3px 0;border-radius:50%;color:white;background:'+(i===6?'#2563eb':'#dc2626');
+row.append(b);
+});
+out.append(row);
+});
+};
+['ssqHistorySearch','ssqHistoryYear','ssqHistoryLimit'].forEach(id=>el(id).addEventListener('input',render));
+fetch('./history.json',{cache:'no-store'}).then(r=>{
+if(!r.ok)throw Error(r.status);
+return r.json();
+}).then(a=>{
+data=a.sort((a,b)=>String(b.issue).localeCompare(String(a.issue)));
+render();
+}).catch(()=>el('ssqHistoryStatus').textContent='历史数据加载失败，请检查网页服务及数据文件');
+})();
+</script>
+
+<section id="ssqFrequencyV2" style="max-width:1000px;margin:24px auto;padding:20px;background:white;border-radius:18px;color:#243047">
+<h2>冷热号统计</h2>
+<label>统计范围：
+<select id="ssqFreqRange">
+<option value="10">最近10期</option>
+<option value="30" selected>最近30期</option>
+<option value="50">最近50期</option>
+<option value="100">最近100期</option>
+<option value="0">全部历史</option>
+</select></label>
+<p id="ssqFreqInfo"></p>
+<div id="ssqFreqRed"></div>
+<div id="ssqFreqBlue"></div>
+<p style="font-size:13px;color:#64748b">冷热号仅表示历史出现频率，不代表未来中奖概率。</p>
+</section>
+<script>
+(async function(){
+const el=id=>document.getElementById(id);
+try{
+const res=await fetch('./history.json',{cache:'no-store'});
+if(!res.ok)throw Error('数据读取失败');
+const data=await res.json();
+data.sort((a,b)=>String(b.issue).localeCompare(String(a.issue)));
+function draw(){
+const n=Number(el('ssqFreqRange').value);
+const rows=n?data.slice(0,n):data;
+el('ssqFreqInfo').textContent='统计期数：'+rows.length+'期';
+function render(id,max,blue){
+const counts=Array(max+1).fill(0);
+rows.forEach(r=>(blue?[r.blue]:r.red).forEach(v=>counts[Number(v)]++));
+const list=Array.from({length:max},(_,i)=>({num:i+1,count:counts[i+1]}));
+list.sort((a,b)=>b.count-a.count||a.num-b.num);
+const peak=Math.max(1,...list.map(x=>x.count));
+const color=blue?'#2563eb':'#dc2626';
+const pad=v=>String(v).padStart(2,'0');
+el(id).innerHTML='<h3>'+ (blue?'蓝球':'红球')+'出现频率</h3>'+
+'<p>最高频：'+list.filter(x=>x.count===list[0].count).map(x=>pad(x.num)).join('、')+'</p>'+
+'<p>最低频：'+list.filter(x=>x.count===list[list.length-1].count).map(x=>pad(x.num)).join('、')+'</p>'+
+list.map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:28px;color:'+color+'">'+pad(x.num)+'</span><div style="flex:1;background:#edf0f5;border-radius:5px"><div style="height:12px;border-radius:5px;background:'+color+';width:'+(100*x.count/peak)+'%"></div></div><span style="width:105px;text-align:right">'+x.count+'次 '+(rows.length?100*x.count/rows.length:0).toFixed(1)+'%</span></div>').join('');
+}
+render('ssqFreqRed',33,false);
+render('ssqFreqBlue',16,true);
+}
+el('ssqFreqRange').addEventListener('change',draw);
+draw();
+}catch(e){el('ssqFreqInfo').textContent='统计失败：'+e.message;}
+})();
+</script>
+
+
+<section id="ssqOmissionV2" style="max-width:1000px;margin:24px auto;padding:24px;background:white;color:#243047;border-radius:20px">
+<h2>遗漏值分析</h2>
+<p id="omissionStatus">正在加载历史数据...</p>
+<label>号码类型：
+<select id="omissionType">
+<option value="red">红球</option>
+<option value="blue">蓝球</option>
+</select></label>
+<div style="overflow-x:auto">
+<table style="width:100%;text-align:center;border-collapse:collapse;margin-top:16px">
+<thead><tr><th>号码</th><th>当前遗漏</th><th>最大遗漏</th><th>平均遗漏</th><th>上次出现</th></tr></thead>
+<tbody id="omissionRows"></tbody>
+</table></div>
+<p style="font-size:13px;color:#64748b">平均遗漏及最大遗漏按已完成的相邻出现间隔计算。遗漏值仅反映历史记录，不代表未来中奖概率。</p>
+</section>
+<script>
+(async function(){
+const status=document.getElementById('omissionStatus');
+try{
+const response=await fetch('./history.json',{cache:'no-store'});
+if(!response.ok)throw Error('数据读取失败');
+const data=await response.json();
+data.sort((a,b)=>String(a.issue).localeCompare(String(b.issue)));
+function render(){
+const type=document.getElementById('omissionType').value;
+const max=type==='red'?33:16;
+const results=[];
+for(let n=1;n<=max;n++){
+const hits=[];
+data.forEach((d,i)=>{
+if(type==='red'?d.red.includes(n):d.blue===n)hits.push(i);
+});
+const gaps=hits.slice(1).map((v,i)=>v-hits[i]-1);
+const last=hits.length?hits[hits.length-1]:-1;
+results.push({n,current:data.length-1-last,max:gaps.length?Math.max(...gaps):null,avg:gaps.length?(gaps.reduce((a,b)=>a+b,0)/gaps.length).toFixed(1):'—',last:last>=0?data[last].issue:'未出现'});
+}
+results.sort((a,b)=>b.current-a.current||a.n-b.n);
+const peak=Math.max(1,...results.map(r=>r.current));
+const color=type==='red'?'#dc2626':'#2563eb';
+document.getElementById('omissionRows').innerHTML=results.map(r=>'<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:12px;color:'+color+'">'+String(r.n).padStart(2,'0')+'</td><td>'+r.current+'<div style="height:5px;background:#e2e8f0;border-radius:5px"><div style="height:5px;background:'+color+';width:'+(r.current/peak*100)+'%;border-radius:5px"></div></div></td><td>'+(r.max===null?'—':r.max)+'</td><td>'+r.avg+'</td><td>'+r.last+'</td></tr>').join('');
+status.textContent='统计期数：'+data.length+'期 | 按当前遗漏降序排列';
+}
+document.getElementById('omissionType').addEventListener('change',render);
+render();
+}catch(e){status.textContent='加载失败：'+e.message;}
+})();
+</script>
+
+<section id="ssqTrendV2" style="background:white;padding:24px;margin:24px auto;border-radius:18px;color:#25334a">
+<h2>号码走势图</h2>
+<label>号码类型：
+<select id="trendType"><option value="red">红球</option><option value="blue">蓝球</option></select></label>
+<label>统计范围：
+<select id="trendCount"><option value="30">最近30期</option><option value="50">最近50期</option><option value="100">最近100期</option><option value="0">全部历史</option></select></label>
+<p id="trendInfo"></p>
+<div style="overflow:auto;max-height:650px">
+<table id="trendTable" style="border-collapse:collapse;white-space:nowrap;font-size:12px"></table>
+</div>
+<p style="color:#64748b;font-size:12px">灰色数字为连续遗漏期数，彩色圆点为开奖号码。历史走势不代表未来中奖概率。</p>
+</section>
+<script>
+(()=>{
+const type=document.getElementById('trendType');
+const count=document.getElementById('trendCount');
+const table=document.getElementById('trendTable');
+const info=document.getElementById('trendInfo');
+fetch('./history.json',{cache:'no-store'}).then(r=>{
+if(!r.ok)throw Error('HTTP '+r.status);
+return r.json();
+}).then(data=>{
+data.sort((a,b)=>String(a.issue).localeCompare(String(b.issue)));
+function render(){
+const red=type.value==='red',max=red?33:16,color=red?'#dc2626':'#2563eb';
+const n=Number(count.value),start=n?Math.max(0,data.length-n):0;
+const nums=Array.from({length:max},(_,i)=>i+1);
+const miss=Array(max).fill(0);
+let out='<thead><tr><th style="padding:8px;position:sticky;left:0;background:#f1f5f9">期号 / 日期</th>'+nums.map(v=>'<th style="min-width:30px;padding:5px;background:#f1f5f9">'+String(v).padStart(2,'0')+'</th>').join('')+'</tr></thead><tbody>';
+data.forEach((d,i)=>{
+const hits=red?d.red.map(Number):[Number(d.blue)];
+let cells=nums.map((v,j)=>{
+const hit=hits.includes(v);
+miss[j]=hit?0:miss[j]+1;
+return '<td style="text-align:center;height:32px;border:1px solid #edf0f4;color:#94a3b8">'+(hit?'<span style="display:inline-flex;width:25px;height:25px;border-radius:50%;align-items:center;justify-content:center;background:'+color+';color:white">'+String(v).padStart(2,'0')+'</span>':miss[j])+'</td>';
+}).join('');
+if(i>=start)out+='<tr><td style="padding:6px;position:sticky;left:0;background:#f8fafc">'+d.issue+'<br>'+d.date+'</td>'+cells+'</tr>';
+});
+table.innerHTML=out+'</tbody>';
+info.textContent='显示 '+(data.length-start)+' 期，共 '+data.length+' 期';
+}
+type.addEventListener('change',render);
+count.addEventListener('change',render);
+render();
+}).catch(e=>info.textContent='数据加载失败：'+e.message);
+})();
+</script>
+<script src="./scripts/ssq-engine.js"></script>
+<script src="./scripts/ssq-strategies.js"></script>
+<script src="./scripts/ssq-ui.js"></script>
+</body>
+
+</html>
