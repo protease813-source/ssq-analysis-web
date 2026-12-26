@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../scripts/auto-combo-v3.js');
+test('双色球跨度与号码数量',()=>{const t=A.generate('ssq',{a:7,b:2,minSpanA:30,minSpanB:10},'random',[],30,Math.random);assert.ok(A.span(t.aNumbers)>=30);assert.ok(A.span(t.bNumbers)>=10);assert.equal(t.aNumbers.length,7);assert.equal(t.bNumbers.length,2);});
+test('大乐透跨度与追加价格',()=>{const p={a:6,b:3,extra:true,minSpanA:32,minSpanB:10};const t=A.generate('dlt',p,'random',[],30,Math.random);assert.ok(A.span(t.aNumbers)>=32);assert.ok(A.span(t.bNumbers)>=10);assert.equal(t.cost,54);});
+test('验证不可能跨度及数量',()=>{assert.throws(()=>A.generate('ssq',{a:7,b:1,minSpanB:2},'random',[],30),/跨度/);assert.throws(()=>A.generate('ssq',{a:7,b:2,minSpanA:33},'random',[],30),/跨度/);assert.throws(()=>A.generate('dlt',{a:5,b:2,minSpanA:-1},'random',[],30),/跨度/);});
+test('预算与跨度不改变复式注数',()=>{const t=A.generate('ssq',{a:7,b:2,minSpanA:22,minSpanB:7},'random',[],30);assert.equal(t.count,14);assert.equal(t.cost,28);});
