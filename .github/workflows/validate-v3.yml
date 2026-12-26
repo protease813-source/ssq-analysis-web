@@ -1,0 +1,18 @@
+name: Validate SSQ V3
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.cjs
+      - run: node --check scripts/combo-v3.js
+      - run: node --check scripts/combo-v3-ui.js
